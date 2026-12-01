@@ -1,0 +1,20 @@
+column_name,data_type,description,source,transformation_or_derivation,notes_or_concerns
+order_id,str,Unique ID for each order,orders.csv,None. Primary key,One row per order. No duplicates or missing values
+order_status,str,"Final status of the order, such as delivered or canceled",orders.csv,None,"Only known at the end, so not used as a feature"
+order_purchase_timestamp,datetime64[us],Date and time the customer placed the order,orders.csv,Read as a date,"Used to build purchase month, day of week, and delivery day counts"
+order_estimated_delivery_date,datetime64[us],Delivery date promised to the customer at checkout,orders.csv,Read as a date,"Has no time of day, so it reads as midnight"
+order_delivered_customer_date,datetime64[us],Date and time the customer received the order,orders.csv,Read as a date,"Blank for undelivered orders. Leakage, not used as a feature"
+customer_state,str,State where the customer lives,customers.csv,Joined to orders on customer_id,Text column. Needs extra prep before it can be used in a model
+promised_delivery_days,int64,Number of days between purchase and the promised delivery date,orders.csv,"Estimated delivery date minus purchase timestamp, in days",Known at checkout. Feature
+freight_total,float64,Total shipping cost for the order,order_items.csv,Sum of freight_value per order,Blank for the 209 orders with no items. Feature
+product_weight_mean_g,float64,"Average weight of the items in the order, in grams",order_items.csv and products.csv,Average product weight per order,"211 missing, mostly orders with no items. Feature"
+item_price_total,float64,Total price of the items in the order,order_items.csv,Sum of price per order,Blank for the 209 orders with no items. Feature
+order_item_count,float64,Number of items in the order,order_items.csv,Count of item rows per order,Blank for the 209 orders with no items. Most orders have 1 item. Feature
+seller_count,float64,Number of different sellers in the order,order_items.csv,Number of unique sellers per order,Blank for the 209 orders with no items. Almost always 1. Feature
+purchase_month,int32,Month the order was placed (1 to 12),orders.csv,Month from purchase timestamp,September and October 2018 have very few orders. Feature
+purchase_dayofweek,int32,Day of the week the order was placed,orders.csv,Day of week from purchase timestamp (0 = Monday),0 is Monday and 6 is Sunday. Feature
+delivery_days,float64,Number of days from purchase to delivery,orders.csv,"Delivered date minus purchase timestamp, in days","Leakage, not used as a feature. Max is 208 days, an extreme outlier"
+delivered_late,Int64,Target. Whether the order arrived after the promised date,orders.csv,"1 if delivered on a calendar day after the estimated date, 0 if not. Delivered orders only",Blank for 778 undelivered orders. About 6.6% of delivered orders are late
+flag_delivered_before_pickup,int64,Flag for orders delivered before the carrier picked them up,orders.csv,1 if delivered date is before carrier pickup date,"11 orders. Impossible dates, kept but flagged. Leakage, cleaning only"
+flag_pickup_before_purchase,int64,Flag for orders picked up before the customer ordered,orders.csv,1 if carrier pickup date is before purchase date,"47 orders. Impossible dates, kept but flagged. Leakage, cleaning only"
+flag_long_delivery,int64,Flag for orders that took over 60 days to deliver,orders.csv,1 if delivery_days is over 60,"76 orders. Outliers, kept but flagged. Leakage, cleaning only"
